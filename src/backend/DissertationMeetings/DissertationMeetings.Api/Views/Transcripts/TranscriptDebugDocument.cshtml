@@ -1,0 +1,671 @@
+﻿@using DissertationMeetings.Application.Abstractions.Transcripts
+@using System.Globalization
+
+@model TranscriptData
+
+@{
+	CultureInfo culture = new CultureInfo("ru-RU");
+	int meetingMembersCount = 0;
+}
+
+<style>
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+h2
+	{margin-top:.25in;
+	margin-right:0in;
+	margin-bottom:4.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:14.0pt;
+	font-family:"Arial",sans-serif;
+	color:black;
+	font-weight:bold;}
+h3
+	{mso-style-link:"Heading 3 Char";
+	margin-top:2.0pt;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:0in;
+	line-height:115%;
+	page-break-after:avoid;
+	font-size:12.0pt;
+	font-family:"Calibri Light",sans-serif;
+	color:#1F3763;
+	font-weight:normal;}
+p.MsoHeader, li.MsoHeader, div.MsoHeader
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoFooter, li.MsoFooter, div.MsoFooter
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoCaption, li.MsoCaption, div.MsoCaption
+	{margin-top:6.0pt;
+	margin-right:0in;
+	margin-bottom:6.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:12.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;
+	font-style:italic;}
+span.MsoPageNumber
+	{font-family:"Times New Roman",serif;}
+p.MsoList, li.MsoList, div.MsoList
+	{margin-top:6.0pt;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	text-align:justify;
+	line-height:115%;
+	font-size:14.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoBodyText, li.MsoBodyText, div.MsoBodyText
+	{margin-top:6.0pt;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	text-align:justify;
+	line-height:115%;
+	font-size:14.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoBodyText2, li.MsoBodyText2, div.MsoBodyText2
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:6.0pt;
+	margin-left:0in;
+	line-height:200%;
+	font-size:14.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoBodyTextIndent2, li.MsoBodyTextIndent2, div.MsoBodyTextIndent2
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:6.0pt;
+	margin-left:14.15pt;
+	line-height:200%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+a:link, span.MsoHyperlink
+	{color:blue;
+	text-decoration:underline;}
+a:visited, span.MsoHyperlinkFollowed
+	{color:#954F72;
+	text-decoration:underline;}
+em
+	{font-family:"Times New Roman",serif;
+	font-style:normal;}
+p
+	{margin-right:0in;
+	margin-left:0in;
+	font-size:12.0pt;
+	font-family:"Times New Roman",serif;}
+p.MsoAcetate, li.MsoAcetate, div.MsoAcetate
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:8.0pt;
+	font-family:"Tahoma",sans-serif;
+	color:black;}
+span.MsoPlaceholderText
+	{font-family:"Times New Roman",serif;
+	color:gray;}
+p.MsoNoSpacing, li.MsoNoSpacing, div.MsoNoSpacing
+	{margin:0in;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoListParagraph, li.MsoListParagraph, div.MsoListParagraph
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:.5in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoListParagraphCxSpFirst, li.MsoListParagraphCxSpFirst, div.MsoListParagraphCxSpFirst
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:.5in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoListParagraphCxSpMiddle, li.MsoListParagraphCxSpMiddle, div.MsoListParagraphCxSpMiddle
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:.5in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.MsoListParagraphCxSpLast, li.MsoListParagraphCxSpLast, div.MsoListParagraphCxSpLast
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:.5in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+span.2
+	{mso-style-name:"Заголовок 2 Знак";
+	font-family:"Cambria",serif;
+	font-weight:bold;
+	font-style:italic;}
+span.c7e0e3eeebeee2eeea2c7ede0ea
+	{mso-style-name:"Çc7àe0ãe3îeeëebîeeâe2îeeêea 2 Çc7íedàe0êea";
+	font-family:"Arial",sans-serif;
+	color:black;
+	font-weight:bold;}
+span.cef1edeee2edeee9f2e5eaf1f2c7ede0ea
+	{mso-style-name:"Îceñf1íedîeeâe2íedîeeée9 òf2åe5êeañf1òf2 Çc7íedàe0êea";
+	font-family:"Times New Roman",serif;}
+span.c2e5f0f5ede8e9eaeeebeeedf2e8f2f3ebc7ede0ea
+	{mso-style-name:"Âc2åe5ðf0õf5íedèe8ée9 êeaîeeëebîeeíedòf2èe8òf2óf3ëeb Çc7íedàe0êea";
+	font-family:"Calibri",sans-serif;}
+span.cde8e6ede8e9eaeeebeeedf2e8f2f3ebc7ede0ea
+	{mso-style-name:"Ícdèe8æe6íedèe8ée9 êeaîeeëebîeeíedòf2èe8òf2óf3ëeb Çc7íedàe0êea";
+	font-family:"Calibri",sans-serif;}
+span.Bodytext
+	{mso-style-name:"Body text_";
+	font-family:"Times New Roman",serif;
+	background:white;}
+span.d2e5eaf1f2e2fbedeef1eae8c7ede0ea
+	{mso-style-name:"Òd2åe5êeañf1òf2 âe2ûfbíedîeeñf1êeaèe8 Çc7íedàe0êea";
+	font-family:"Tahoma",sans-serif;}
+span.cef1edeee2edeee9f2e5eaf1f2f1eef2f1f2f3efeeec2c7ede0ea
+	{mso-style-name:"Îceñf1íedîeeâe2íedîeeée9 òf2åe5êeañf1òf2 ñf1 îeeòf2ñf1òf2óf3ïefîeeìec 2 Çc7íedàe0êea";
+	font-family:"Calibri",sans-serif;}
+span.cef1edeee2edeee9f2e5eaf1f22c7ede0ea
+	{mso-style-name:"Îceñf1íedîeeâe2íedîeeée9 òf2åe5êeañf1òf2 2 Çc7íedàe0êea";
+	font-family:"Times New Roman",serif;}
+span.ListLabel1
+	{mso-style-name:"ListLabel 1";
+	font-family:"Times New Roman",serif;}
+span.ListLabel2
+	{mso-style-name:"ListLabel 2";
+	font-family:"Times New Roman",serif;}
+span.ListLabel3
+	{mso-style-name:"ListLabel 3";
+	font-family:"Times New Roman",serif;}
+span.ListLabel4
+	{mso-style-name:"ListLabel 4";
+	font-family:"Times New Roman",serif;}
+span.ListLabel5
+	{mso-style-name:"ListLabel 5";
+	font-family:"Times New Roman",serif;}
+span.ListLabel6
+	{mso-style-name:"ListLabel 6";
+	font-family:"Times New Roman",serif;}
+span.ListLabel7
+	{mso-style-name:"ListLabel 7";
+	font-family:"Times New Roman",serif;}
+span.ListLabel8
+	{mso-style-name:"ListLabel 8";
+	font-family:"Times New Roman",serif;}
+span.ListLabel9
+	{mso-style-name:"ListLabel 9";
+	font-family:"Times New Roman",serif;}
+span.ListLabel10
+	{mso-style-name:"ListLabel 10";}
+span.a
+	{mso-style-name:"Верхний колонтитул Знак";
+	font-family:"Calibri",sans-serif;}
+span.a0
+	{mso-style-name:"Нижний колонтитул Знак";
+	font-family:"Calibri",sans-serif;}
+span.a1
+	{mso-style-name:"Текст выноски Знак";
+	font-family:"Tahoma",sans-serif;}
+span.20
+	{mso-style-name:"Основной текст с отступом 2 Знак";
+	font-family:"Calibri",sans-serif;}
+span.21
+	{mso-style-name:"Основной текст 2 Знак";
+	font-family:"Calibri",sans-serif;}
+span.ListLabel73
+	{mso-style-name:"ListLabel 73";
+	font-family:"Times New Roman",serif;}
+p.Heading, li.Heading, div.Heading
+	{mso-style-name:Heading;
+	margin-top:12.0pt;
+	margin-right:0in;
+	margin-bottom:6.0pt;
+	margin-left:0in;
+	line-height:115%;
+	page-break-after:avoid;
+	font-size:14.0pt;
+	font-family:"Liberation Sans",serif;
+	color:black;}
+p.Index, li.Index, div.Index
+	{mso-style-name:Index;
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.DocumentMap, li.DocumentMap, div.DocumentMap
+	{mso-style-name:DocumentMap;
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.TableNormal1, li.TableNormal1, div.TableNormal1
+	{mso-style-name:"Table Normal1";
+	margin:0in;
+	font-size:10.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.ConsPlusNonformat, li.ConsPlusNonformat, div.ConsPlusNonformat
+	{mso-style-name:ConsPlusNonformat;
+	margin:0in;
+	font-size:10.0pt;
+	font-family:"Courier New";
+	color:black;}
+p.Bodytext1, li.Bodytext1, div.Bodytext1
+	{mso-style-name:"Body text1";
+	margin-top:15.0pt;
+	margin-right:0in;
+	margin-bottom:30.0pt;
+	margin-left:0in;
+	text-indent:-281.0pt;
+	line-height:16.0pt;
+	background:white;
+	font-size:14.0pt;
+	font-family:"Calibri",sans-serif;
+	color:black;}
+p.a2, li.a2, div.a2
+	{mso-style-name:"Абзац по центру";
+	margin:0in;
+	text-align:justify;
+	text-indent:35.45pt;
+	line-height:115%;
+	font-size:14.0pt;
+	font-family:"Times New Roman",serif;}
+span.ft126
+	{mso-style-name:ft126;}
+span.Heading3Char
+	{mso-style-name:"Heading 3 Char";
+	mso-style-link:"Heading 3";
+	font-family:"Calibri Light",sans-serif;
+	color:#1F3763;}
+span.organictitlecontentspan
+	{mso-style-name:organictitlecontentspan;}
+.MsoChpDefault
+	{font-size:12.0pt;
+	font-family:"Liberation Serif",serif;}
+div.WordSection1
+	{page:WordSection1;}
+ ol
+	{margin-bottom:0in;}
+ ul
+	{margin-bottom:0in;}
+</style>
+
+<div class=WordSection1>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>
+			ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ ОБРАЗОВАТЕЛЬНОЕ
+			УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ
+		</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ «МЭИ»</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>СТЕНОГРАММА</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>ЗАСЕДАНИЯ ДИССЕРТАЦИОННОГО СОВЕТА </span><span lang=RU
+																 style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>@Model.DissertationMeeting.CouncilSpeciality?.Council?.Cipher</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=right style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:right'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>@Model.DissertationMeeting.DefenceDateTime.ToLocalTime().ToString(culture.DateTimeFormat.LongDatePattern, culture)</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal style='margin-top:2.0pt;margin-right:0in;margin-bottom:0in;
+margin-left:0in'>
+		<span lang=RU style='font-size:13.0pt;line-height:115%;
+font-family:"Times New Roman",serif;color:windowtext'></span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>ЗАЩИТА</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>диссертации </span><a name="_Hlk101782921">
+			<span lang=RU
+				  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>@Model.DissertationMeeting.Applicant?.Researcher?.FullName</span>
+		</a>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>на соискание ученой степени @Model.DissertationMeeting.Applicant?.Degree</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>на тему:</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+	<span lang=RU style='font-size:14.0pt;line-height:
+115%;font-family:"Times New Roman",serif;color:windowtext'>
+			«@Model.DissertationMeeting.Topic»
+		</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>Специальность: </span><span lang=RU style='font-size:14.0pt;
+line-height:115%;font-family:"Times New Roman",serif;color:windowtext'>
+			@Model.DissertationMeeting.CouncilSpeciality?.SpecialityScienceBranch?.ScientificSpeciality?.Cipher –
+			«@Model.DissertationMeeting.CouncilSpeciality?.SpecialityScienceBranch?.ScientificSpeciality?.Name (@Model.DissertationMeeting.CouncilSpeciality?.SpecialityScienceBranch?.ScienceBranch?.Name)»
+		</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:14.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-top:2.0pt;margin-right:0in;
+margin-bottom:0in;margin-left:0in;text-align:center'>
+		<span lang=RU
+			  style='font-size:13.0pt;line-height:115%;font-family:"Times New Roman",serif;
+color:windowtext'>&nbsp;</span>
+	</p>
+
+	<p class=MsoNormal align=center style='margin-bottom:0in;text-align:center;
+line-height:150%'>
+		<span lang=RU style='font-size:14.0pt;line-height:150%;
+font-family:"Times New Roman",serif;color:windowtext'>Москва – @Model.DissertationMeeting.DefenceDateTime.ToLocalTime().Year</span>
+	</p>
+
+	<div style="page-break-before: always;"></div>
+
+	<p class=MsoNormal style='margin-bottom:6.0pt;text-align:justify;text-indent:
+28.35pt'>
+		<span lang=RU style='font-size:14.0pt;line-height:115%;font-family:
+"Times New Roman",serif;color:windowtext'>
+			Список присутствующих членов
+			диссертационного совета
+		</span>
+	</p>
+
+	<table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0 width=638
+		   style='width:478.5pt;border-collapse:collapse;border:none'>
+		<tr style='height:32.0pt'>
+			<td width=37 style='width:28.1pt;border:solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;
+  height:32.0pt'>
+				<p class=MsoNormal align=center style='margin-bottom:0in;text-align:center'>
+					<span lang=RU style='font-size:12.0pt;line-height:115%;font-family:"Times New Roman",serif;
+  color:windowtext'>№</span>
+				</p>
+			</td>
+			<td width=256 style='width:192.0pt;border:solid windowtext 1.0pt;border-left:
+  none;padding:0in 5.4pt 0in 5.4pt;height:32.0pt'>
+				<p class=MsoNormal align=center style='margin-bottom:0in;text-align:center'>
+					<span lang=RU style='font-size:12.0pt;line-height:115%;font-family:"Times New Roman",serif;
+  color:windowtext'>Фамилия, имя, отчество</span>
+				</p>
+			</td>
+			<td width=205 style='width:153.5pt;border:solid windowtext 1.0pt;border-left:
+  none;padding:0in 5.4pt 0in 5.4pt;height:32.0pt'>
+				<p class=MsoNormal align=center style='margin-bottom:0in;text-align:center'>
+					<span lang=RU style='font-size:12.0pt;line-height:115%;font-family:"Times New Roman",serif;
+  color:windowtext'>Ученая степень</span>
+				</p>
+			</td>
+			<td width=140 style='width:104.9pt;border:solid windowtext 1.0pt;border-left:
+  none;padding:0in 5.4pt 0in 5.4pt;height:32.0pt'>
+				<p class=MsoNormal align=center style='margin-bottom:0in;text-align:center'>
+					<span lang=RU style='font-size:12.0pt;line-height:115%;font-family:"Times New Roman",serif;
+  color:windowtext'>Примечание</span>
+				</p>
+			</td>
+		</tr>
+
+		@foreach (var meetingMember in Model.DissertationMeeting.MeetingMembers)
+		{
+			<tr style='height:11.55pt'>
+				<td width=37 style='width:28.1pt;border:solid windowtext 1.0pt;border-top:
+	  none;padding:0in 5.4pt 0in 5.4pt;height:11.55pt'>
+					<p class=MsoNormal style='margin-bottom:0in'>
+						<span lang=RU style='font-size:
+	  12.0pt;line-height:115%;font-family:"Times New Roman",serif;color:windowtext'>@(++meetingMembersCount)</span>
+					</p>
+				</td>
+				<td width=256 style='width:192.0pt;border-top:none;border-left:none;
+	  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+	  padding:0in 5.4pt 0in 5.4pt;height:11.55pt'>
+					<p class=MsoNormal style='margin-bottom:0in;layout-grid-mode:char'>
+						<span lang=RU style='font-size:12.0pt;line-height:115%;font-family:"Times New Roman",serif;
+	  color:windowtext'>@meetingMember.CouncilMember?.Expert?.FullName</span>
+					</p>
+				</td>
+				<td width=205 style='width:153.5pt;border-top:none;border-left:none;
+	  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+	  padding:0in 5.4pt 0in 5.4pt;height:11.55pt'>
+					<p class=MsoNormal style='margin-bottom:0in'>
+						<span lang=RU style='font-size:
+	  12.0pt;line-height:115%;font-family:"Times New Roman",serif;color:windowtext'>
+							@meetingMember.CouncilMember?.Expert?.Degree
+						</span>
+					</p>
+				</td>
+				<td width=140 style='width:104.9pt;border-top:none;border-left:none;
+	  border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+	  padding:0in 5.4pt 0in 5.4pt;height:11.55pt'>
+					<p class=MsoNormal style='margin-bottom:0in'>
+						<span lang=RU style='font-size:
+	  12.0pt;line-height:115%;font-family:"Times New Roman",serif;color:windowtext'>@meetingMember.MeetingMemberRole?.Name</span>
+					</p>
+				</td>
+			</tr>
+		}
+	</table>
+
+</div>
+
+<div style="page-break-before: always;"></div>
+
+@foreach (TranscriptSegment segment in Model.TranscriptSegments)
+{
+	<div class=MsoNormal style='margin-bottom:0in;text-align:justify;text-indent:28.35pt;line-height:150%;font-size:14.0pt;line-height:150%;font-family:"Times New Roman",serif;color:windowtext'>
+        <p>
+            <strong>@segment.AssignedSpeaker (@segment.SimilarityStatus)</strong>
+        </p>
+		<p>
+			Коэффициент схожести: @segment.Similarity
+		</p>
+        @if (segment.LlmSpeaker is not null)
+        {
+            <p>
+				Предложение LLM: @segment.LlmSpeaker
+            </p>
+        }
+		@if (segment.HasContradiction)
+        {
+            <p>
+                Найдено противоречие!
+            </p>
+        }
+        <p>
+			Таймкоды: @TimeSpan.FromSeconds(segment.Start).ToString(@"hh\:mm\:ss")-@TimeSpan.FromSeconds(segment.End).ToString(@"hh\:mm\:ss")
+		</p>
+        <p>@segment.Text</p>
+    </div>
+}

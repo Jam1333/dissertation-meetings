@@ -1,0 +1,14 @@
+image: mcr.microsoft.com/dotnet/sdk:9.0
+
+variables:
+  SOLUTION: 'DissertationMeetings.sln'
+
+build:
+  stage: build
+  script:
+    - dotnet build $SOLUTION
+
+tests:
+  stage: test
+  script:
+    - dotnet test $SOLUTION

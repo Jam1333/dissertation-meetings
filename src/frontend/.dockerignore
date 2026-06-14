@@ -1,0 +1,33 @@
+# Dependencies and build output
+node_modules/
+.next/
+dist/
+out/
+build/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local development and editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.tsbuildinfo
+
+# Docker-related files (to avoid copying configs into the image)
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.override.yml
+
+# Documentation and CI/CD
+README.md
+LICENSE
+.github/
+.gitlab-ci.yml

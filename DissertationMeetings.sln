@@ -1,0 +1,87 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.3.11222.16
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{548E6768-CDAC-451B-BF88-08FCADB40364}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{43BB0625-FEE9-476F-8174-547CD9055B7D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DissertationMeetings", "DissertationMeetings", "{1025DE8C-01DB-4E61-9126-2B4E274B6AD8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SpeechRecognition", "SpeechRecognition", "{195DFC99-4677-4694-BBD9-70A07B9026FE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DissertationMeetings.Domain", "src\backend\DissertationMeetings\DissertationMeetings.Domain\DissertationMeetings.Domain.csproj", "{BD88B524-BD33-4855-92C9-4ABF6B481956}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DissertationMeetings.Application", "src\backend\DissertationMeetings\DissertationMeetings.Application\DissertationMeetings.Application.csproj", "{403682EC-37D6-4F8B-9641-800B9F0607C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DissertationMeetings.Infrastructure", "src\backend\DissertationMeetings\DissertationMeetings.Infrastructure\DissertationMeetings.Infrastructure.csproj", "{0FDA5218-7770-CC74-06A0-E83EB758F1AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DissertationMeetings.Api", "src\backend\DissertationMeetings\DissertationMeetings.Api\DissertationMeetings.Api.csproj", "{C9E2605C-5EB0-4B11-9F5C-DF463DF41A73}"
+EndProject
+Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{81DDED9D-158B-E303-5F62-77A2896D2A5A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchitectureTests", "tests\ArchitectureTests\ArchitectureTests.csproj", "{E3708BF4-7784-077F-3E72-D9496F6AC079}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpeechRecognition.HttpClient", "src\backend\SpeechRecognition\SpeechRecognition.HttpClient\SpeechRecognition.HttpClient.csproj", "{D1BB99DA-5F91-44E5-AA9A-592DC932B8A0}"
+EndProject
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpeechRecognition.Api", "src\backend\SpeechRecognition\SpeechRecognition.Api\SpeechRecognition.Api.pyproj", "{8F44944D-B1C1-439C-A0E8-6EC7976B560A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BD88B524-BD33-4855-92C9-4ABF6B481956}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD88B524-BD33-4855-92C9-4ABF6B481956}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD88B524-BD33-4855-92C9-4ABF6B481956}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD88B524-BD33-4855-92C9-4ABF6B481956}.Release|Any CPU.Build.0 = Release|Any CPU
+		{403682EC-37D6-4F8B-9641-800B9F0607C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{403682EC-37D6-4F8B-9641-800B9F0607C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{403682EC-37D6-4F8B-9641-800B9F0607C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{403682EC-37D6-4F8B-9641-800B9F0607C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0FDA5218-7770-CC74-06A0-E83EB758F1AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0FDA5218-7770-CC74-06A0-E83EB758F1AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0FDA5218-7770-CC74-06A0-E83EB758F1AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0FDA5218-7770-CC74-06A0-E83EB758F1AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C9E2605C-5EB0-4B11-9F5C-DF463DF41A73}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C9E2605C-5EB0-4B11-9F5C-DF463DF41A73}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C9E2605C-5EB0-4B11-9F5C-DF463DF41A73}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C9E2605C-5EB0-4B11-9F5C-DF463DF41A73}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E3708BF4-7784-077F-3E72-D9496F6AC079}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E3708BF4-7784-077F-3E72-D9496F6AC079}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E3708BF4-7784-077F-3E72-D9496F6AC079}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E3708BF4-7784-077F-3E72-D9496F6AC079}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1BB99DA-5F91-44E5-AA9A-592DC932B8A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1BB99DA-5F91-44E5-AA9A-592DC932B8A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1BB99DA-5F91-44E5-AA9A-592DC932B8A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1BB99DA-5F91-44E5-AA9A-592DC932B8A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F44944D-B1C1-439C-A0E8-6EC7976B560A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F44944D-B1C1-439C-A0E8-6EC7976B560A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{548E6768-CDAC-451B-BF88-08FCADB40364} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{1025DE8C-01DB-4E61-9126-2B4E274B6AD8} = {548E6768-CDAC-451B-BF88-08FCADB40364}
+		{195DFC99-4677-4694-BBD9-70A07B9026FE} = {548E6768-CDAC-451B-BF88-08FCADB40364}
+		{BD88B524-BD33-4855-92C9-4ABF6B481956} = {1025DE8C-01DB-4E61-9126-2B4E274B6AD8}
+		{403682EC-37D6-4F8B-9641-800B9F0607C7} = {1025DE8C-01DB-4E61-9126-2B4E274B6AD8}
+		{0FDA5218-7770-CC74-06A0-E83EB758F1AD} = {1025DE8C-01DB-4E61-9126-2B4E274B6AD8}
+		{C9E2605C-5EB0-4B11-9F5C-DF463DF41A73} = {1025DE8C-01DB-4E61-9126-2B4E274B6AD8}
+		{E3708BF4-7784-077F-3E72-D9496F6AC079} = {43BB0625-FEE9-476F-8174-547CD9055B7D}
+		{D1BB99DA-5F91-44E5-AA9A-592DC932B8A0} = {195DFC99-4677-4694-BBD9-70A07B9026FE}
+		{8F44944D-B1C1-439C-A0E8-6EC7976B560A} = {195DFC99-4677-4694-BBD9-70A07B9026FE}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B49BEE06-9094-4F56-A944-01586F5D2100}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,8 @@
+ctranslate2>=4.6.0
+whisperx>=3.4.2
+python-dotenv==1.1.1
+Flask==3.1.2
+numpy>=1.21.0
+scikit-learn>=1.0.0
+pyannote.audio>=3.1.0
+librosa>=0.10.0

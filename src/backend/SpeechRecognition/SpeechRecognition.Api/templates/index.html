@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speaker Diarization API</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-bg: #f8f9fa;
+            --dark-bg: #212529;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-gradient {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+            }
+
+        .file-input-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+        }
+
+            .file-input-area:hover, .file-input-area.dragover {
+                border-color: var(--primary-color);
+                background-color: rgba(67, 97, 238, 0.05);
+            }
+
+        .file-item {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .speaker-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 5px;
+        }
+
+        .result-card {
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+            .result-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(67, 97, 238, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .similarity-indicator {
+            height: 10px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #1dd1a1);
+            border-radius: 5px;
+            margin-top: 5px;
+            position: relative;
+        }
+
+        .similarity-marker {
+            position: absolute;
+            top: -5px;
+            width: 4px;
+            height: 20px;
+            background-color: #333;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="header-gradient display-4 fw-bold mb-3">
+                <i class="fas fa-users me-3"></i>Speaker Diarization API
+            </h1>
+            <p class="lead text-muted">
+                Upload audio files and speaker samples to identify who's speaking and when
+            </p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="glass-card p-4 p-md-5 mb-5">
+            <!-- Upload Section -->
+            <div class="row">
+                <!-- Main Audio Upload -->
+                <div class="col-md-6 mb-4">
+                    <h4 class="fw-bold mb-3">
+                        <i class="fas fa-file-audio text-primary me-2"></i>Main Audio File
+                    </h4>
+                    <div id="audioDropArea" class="file-input-area">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                        <h5>Drop your audio file here</h5>
+                        <p class="text-muted">or click to browse</p>
+                        <p class="small text-muted">Supported: .wav, .mp3, .m4a, .flac</p>
+                        <input type="file" id="audioFile" class="d-none" accept=".wav,.mp3,.m4a,.flac">
+                    </div>
+                    <div id="audioFileInfo" class="mt-3 d-none">
+                        <div class="file-item">
+                            <i class="fas fa-music me-2 text-primary"></i>
+                            <span id="audioFileName"></span>
+                            <button class="btn btn-sm btn-outline-danger float-end" onclick="clearAudioFile()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speaker Samples Upload -->
+                <div class="col-md-6 mb-4">
+                    <h4 class="fw-bold mb-3">
+                        <i class="fas fa-user-friends text-secondary me-2"></i>Speaker Samples
+                    </h4>
+                    <div id="samplesDropArea" class="file-input-area">
+                        <i class="fas fa-user-plus fa-3x text-secondary mb-3"></i>
+                        <h5>Drop speaker samples here</h5>
+                        <p class="text-muted">Multiple files per speaker allowed</p>
+                        <p class="small text-muted">Name files as: SpeakerName_1.wav, SpeakerName_2.mp3, etc.</p>
+                        <input type="file" id="sampleFiles" class="d-none" accept=".wav,.mp3,.m4a,.flac" multiple>
+                    </div>
+                    <div id="samplesInfo" class="mt-3">
+                        <!-- Sample files will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parameters -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="minSpeakers" class="form-label fw-bold">
+                        <i class="fas fa-user-minus me-2"></i>Minimum Speakers
+                    </label>
+                    <input type="number" id="minSpeakers" class="form-control" min="1" placeholder="Optional">
+                </div>
+                <div class="col-md-6">
+                    <label for="maxSpeakers" class="form-label fw-bold">
+                        <i class="fas fa-user-plus me-2"></i>Maximum Speakers
+                    </label>
+                    <input type="number" id="maxSpeakers" class="form-control" min="1" placeholder="Optional">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-column flex-md-row justify-content-center gap-3 mt-4">
+                <button id="processBtn" class="btn btn-primary" onclick="processAudio()">
+                    <i class="fas fa-play-circle me-2"></i>Process Audio
+                </button>
+                <button id="clearBtn" class="btn btn-outline-secondary" onclick="clearAll()">
+                    <i class="fas fa-redo me-2"></i>Clear All
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="progressContainer" class="mt-4 d-none">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Processing...</span>
+                    <span id="progressPercentage">0%</span>
+                </div>
+                <div class="progress" style="height: 12px;">
+                    <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+                </div>
+                <div class="text-center mt-2">
+                    <div id="loadingSpinner" class="loading-spinner d-none"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="header-gradient">
+                    <i class="fas fa-chart-bar me-2"></i>Results
+                </h3>
+                <div>
+                    <button id="downloadJsonBtn" class="btn btn-success me-2" onclick="downloadJson()">
+                        <i class="fas fa-download me-2"></i>Download JSON
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="toggleView()">
+                        <i class="fas fa-exchange-alt me-2"></i>Toggle View
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4" id="statsCards">
+                <!-- Stats will be populated here -->
+            </div>
+
+            <!-- Results Display -->
+            <div class="row">
+                <!-- Table View -->
+                <div class="col-12" id="tableView">
+                    <div class="table-responsive glass-card p-3">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Speaker</th>
+                                    <th>Assigned Speaker</th>
+                                    <th>Similarity</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Text</th>
+                                    <th>Reliable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody">
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Card View -->
+                <div class="col-12 d-none" id="cardView">
+                    <div id="resultsCards">
+                        <!-- Cards will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Raw JSON Viewer -->
+            <div class="mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold">
+                        <i class="fas fa-code me-2"></i>Raw JSON Response
+                    </h5>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyJsonToClipboard()">
+                        <i class="fas fa-copy me-1"></i>Copy JSON
+                    </button>
+                </div>
+                <div class="glass-card p-3">
+                    <pre id="jsonOutput" class="bg-light p-3 rounded" style="max-height: 400px; overflow: auto; font-size: 0.85rem;"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions Accordion -->
+        <div class="mt-5">
+            <div class="accordion" id="instructionsAccordion">
+                <div class="accordion-item glass-card">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                            <i class="fas fa-question-circle me-2"></i>How to use this tool
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show">
+                        <div class="accordion-body">
+                            <ol>
+                                <li><strong>Upload a main audio file</strong> containing the conversation you want to analyze</li>
+                                <li><strong>Upload sample audio files</strong> for each speaker (name them like: John_1.wav, John_2.wav, Jane_1.mp3, etc.)</li>
+                                <li><strong>Set speaker limits</strong> (optional) - specify minimum and maximum number of speakers</li>
+                                <li><strong>Click "Process Audio"</strong> to analyze the conversation</li>
+                                <li><strong>View results</strong> in table or card format, and download the JSON response</li>
+                            </ol>
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-lightbulb me-2"></i>
+                                <strong>Tip:</strong> For best results, use clear audio samples (30-60 seconds each) of each speaker's voice.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main JavaScript -->
+    <script>
+        // Global variables
+        let audioFile = null;
+        let sampleFiles = [];
+        let apiResponse = null;
+        let speakerColors = {};
+
+        // DOM Elements
+        const audioDropArea = document.getElementById('audioDropArea');
+        const samplesDropArea = document.getElementById('samplesDropArea');
+        const audioFileInput = document.getElementById('audioFile');
+        const sampleFilesInput = document.getElementById('sampleFiles');
+        const processBtn = document.getElementById('processBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercentage = document.getElementById('progressPercentage');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // Initialize drag and drop
+        function initializeDragAndDrop() {
+            // Audio file drag and drop
+            audioDropArea.addEventListener('click', () => audioFileInput.click());
+            audioDropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                audioDropArea.classList.add('dragover');
+            });
+            audioDropArea.addEventListener('dragleave', () => {
+                audioDropArea.classList.remove('dragover');
+            });
+            audioDropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                audioDropArea.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    handleAudioFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            // Sample files drag and drop
+            samplesDropArea.addEventListener('click', () => sampleFilesInput.click());
+            samplesDropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                samplesDropArea.classList.add('dragover');
+            });
+            samplesDropArea.addEventListener('dragleave', () => {
+                samplesDropArea.classList.remove('dragover');
+            });
+            samplesDropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                samplesDropArea.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    handleSampleFiles(e.dataTransfer.files);
+                }
+            });
+
+            // File input changes
+            audioFileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleAudioFile(e.target.files[0]);
+                }
+            });
+
+            sampleFilesInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleSampleFiles(e.target.files);
+                }
+            });
+        }
+
+        // Handle audio file selection
+        function handleAudioFile(file) {
+            const validTypes = ['.wav', '.mp3', '.m4a', '.flac'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!validTypes.includes(fileExt)) {
+                alert('Invalid file type. Please upload a .wav, .mp3, .m4a, or .flac file.');
+                return;
+            }
+
+            audioFile = file;
+            document.getElementById('audioFileInfo').classList.remove('d-none');
+            document.getElementById('audioFileName').textContent = file.name;
+
+            // Enable process button if we have at least one sample
+            if (sampleFiles.length > 0) {
+                processBtn.disabled = false;
+            }
+        }
+
+        // Handle sample files selection
+        function handleSampleFiles(files) {
+            const validTypes = ['.wav', '.mp3', '.m4a', '.flac'];
+            const samplesInfo = document.getElementById('samplesInfo');
+
+            for (let file of files) {
+                const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+
+                if (!validTypes.includes(fileExt)) {
+                    alert(`File "${file.name}" has invalid type. Skipping.`);
+                    continue;
+                }
+
+                // Extract speaker name from filename (assumes format: SpeakerName_1.wav)
+                const speakerName = file.name.split('.')[0];
+
+                // Check if we already have this file
+                if (!sampleFiles.some(f => f.name === file.name)) {
+                    sampleFiles.push(file);
+
+                    // Create file item display
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <i class="fas fa-user-circle me-2 text-secondary"></i>
+                        <span class="fw-bold">${speakerName}</span>: ${file.name}
+                        <button class="btn btn-sm btn-outline-danger float-end" onclick="removeSampleFile('${file.name}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    samplesInfo.appendChild(fileItem);
+                }
+            }
+
+            // Enable process button if we have audio file
+            if (audioFile) {
+                processBtn.disabled = false;
+            }
+        }
+
+        // Remove a sample file
+        function removeSampleFile(fileName) {
+            sampleFiles = sampleFiles.filter(f => f.name !== fileName);
+            const samplesInfo = document.getElementById('samplesInfo');
+
+            // Rebuild the display
+            samplesInfo.innerHTML = '';
+            sampleFiles.forEach(file => {
+                const speakerName = file.name.split('_')[0];
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <i class="fas fa-user-circle me-2 text-secondary"></i>
+                    <span class="fw-bold">${speakerName}</span>: ${file.name}
+                    <button class="btn btn-sm btn-outline-danger float-end" onclick="removeSampleFile('${file.name}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                samplesInfo.appendChild(fileItem);
+            });
+
+            // Disable process button if no samples left
+            if (sampleFiles.length === 0 && !audioFile) {
+                processBtn.disabled = true;
+            }
+        }
+
+        // Clear audio file
+        function clearAudioFile() {
+            audioFile = null;
+            audioFileInput.value = '';
+            document.getElementById('audioFileInfo').classList.add('d-none');
+
+            if (sampleFiles.length === 0) {
+                processBtn.disabled = true;
+            }
+        }
+
+        // Clear all files
+        function clearAll() {
+            audioFile = null;
+            audioFileInput.value = '';
+            sampleFiles = [];
+            sampleFilesInput.value = '';
+
+            document.getElementById('audioFileInfo').classList.add('d-none');
+            document.getElementById('samplesInfo').innerHTML = '';
+            document.getElementById('resultsSection').classList.add('d-none');
+
+            processBtn.disabled = true;
+            apiResponse = null;
+
+            // Reset progress
+            progressContainer.classList.add('d-none');
+            progressBar.style.width = '0%';
+            progressPercentage.textContent = '0%';
+        }
+
+        // Process audio
+        async function processAudio() {
+            if (!audioFile) {
+                alert('Please upload an audio file first.');
+                return;
+            }
+
+            if (sampleFiles.length === 0) {
+                alert('Please upload at least one speaker sample.');
+                return;
+            }
+
+            // Show progress
+            progressContainer.classList.remove('d-none');
+            loadingSpinner.classList.remove('d-none');
+            updateProgress(10);
+
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('audio', audioFile);
+
+            // Add sample files
+            sampleFiles.forEach(file => {
+                formData.append('samples', file);
+            });
+
+            // Add query parameters
+            const minSpeakers = document.getElementById('minSpeakers').value;
+            const maxSpeakers = document.getElementById('maxSpeakers').value;
+
+            let url = '/transcribe-with-samples';
+            if (minSpeakers || maxSpeakers) {
+                const params = new URLSearchParams();
+                if (minSpeakers) params.append('minSpeakers', minSpeakers);
+                if (maxSpeakers) params.append('maxSpeakers', maxSpeakers);
+                url += '?' + params.toString();
+            }
+
+            updateProgress(30);
+
+            try {
+                // Send request to API
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                updateProgress(70);
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(`API error: ${response.status} - ${error}`);
+                }
+
+                apiResponse = await response.json();
+                updateProgress(100);
+
+                // Display results
+                displayResults(apiResponse);
+
+                // Hide progress
+                setTimeout(() => {
+                    progressContainer.classList.add('d-none');
+                    loadingSpinner.classList.add('d-none');
+                    progressBar.style.width = '0%';
+                    progressPercentage.textContent = '0%';
+                }, 1000);
+
+            } catch (error) {
+                alert('Error processing audio: ' + error.message);
+                console.error(error);
+
+                // Hide progress
+                progressContainer.classList.add('d-none');
+                loadingSpinner.classList.add('d-none');
+                progressBar.style.width = '0%';
+                progressPercentage.textContent = '0%';
+            }
+        }
+
+        // Update progress bar
+        function updateProgress(percent) {
+            progressBar.style.width = percent + '%';
+            progressPercentage.textContent = percent + '%';
+        }
+
+        // Display results
+        function displayResults(data) {
+            // Show results section
+            resultsSection.classList.remove('d-none');
+
+            // Generate unique colors for speakers
+            generateSpeakerColors(data);
+
+            // Display statistics
+            displayStatistics(data);
+
+            // Display table view
+            displayTableView(data);
+
+            // Display card view
+            displayCardView(data);
+
+            // Display raw JSON
+            displayRawJson(data);
+
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate colors for speakers
+        function generateSpeakerColors(data) {
+            const speakers = [...new Set(data.map(item => item.assignedSpeaker))];
+            const colors = [
+                '#4361ee', '#3a0ca3', '#7209b7', '#f72585',
+                '#4cc9f0', '#4895ef', '#560bad', '#b5179e',
+                '#ff595e', '#ffca3a', '#8ac926', '#1982c4',
+                '#6a4c93', '#118ab2', '#06d6a0', '#ffd166'
+            ];
+
+            speakerColors = {};
+            speakers.forEach((speaker, index) => {
+                speakerColors[speaker] = colors[index % colors.length];
+            });
+        }
+
+        // Display statistics
+        function displayStatistics(data) {
+            const statsCards = document.getElementById('statsCards');
+
+            // Calculate statistics
+            const totalSegments = data.length;
+            const uniqueSpeakers = [...new Set(data.map(item => item.assignedSpeaker))].length;
+            const reliableSegments = data.filter(item => item.isReliable).length;
+            const avgSimilarity = (data.reduce((sum, item) => sum + item.similarity, 0) / totalSegments).toFixed(2);
+            const contradictions = data.filter(item => item.hasContradiction).length;
+
+            // Calculate total duration
+            const totalDuration = data.reduce((sum, item) => sum + (item.end - item.start), 0);
+            const minutes = Math.floor(totalDuration / 60);
+            const seconds = Math.floor(totalDuration % 60);
+
+            statsCards.innerHTML = `
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="glass-card p-3 text-center result-card">
+                        <div class="text-primary mb-2">
+                            <i class="fas fa-comments fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold">${totalSegments}</h3>
+                        <p class="text-muted mb-0">Speech Segments</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="glass-card p-3 text-center result-card">
+                        <div class="text-success mb-2">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold">${uniqueSpeakers}</h3>
+                        <p class="text-muted mb-0">Unique Speakers</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="glass-card p-3 text-center result-card">
+                        <div class="text-warning mb-2">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold">${avgSimilarity}</h3>
+                        <p class="text-muted mb-0">Avg. Similarity</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="glass-card p-3 text-center result-card">
+                        <div class="text-info mb-2">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold">${minutes}:${seconds.toString().padStart(2, '0')}</h3>
+                        <p class="text-muted mb-0">Total Duration</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Display table view
+        function displayTableView(data) {
+            const tableBody = document.getElementById('resultsTableBody');
+            tableBody.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const similarityPercent = Math.round(item.similarity * 100);
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td>
+                        <span class="speaker-badge" style="background-color: ${speakerColors[item.speaker] || '#ccc'}; color: white;">
+                            ${item.speaker}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="speaker-badge" style="background-color: ${speakerColors[item.assignedSpeaker] || '#ccc'}; color: white;">
+                            ${item.assignedSpeaker}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <span class="me-2">${similarityPercent}%</span>
+                            <div class="similarity-indicator">
+                                <div class="similarity-marker" style="left: ${similarityPercent}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${formatTime(item.start)}</td>
+                    <td>${formatTime(item.end)}</td>
+                    <td>${item.text}</td>
+                    <td>
+                        ${item.isReliable ?
+                            '<span class="badge bg-success"><i class="fas fa-check"></i> Reliable</span>' :
+                            '<span class="badge bg-warning"><i class="fas fa-exclamation-triangle"></i> Unreliable</span>'}
+                        ${item.hasContradiction ?
+                            '<span class="badge bg-danger mt-1"><i class="fas fa-times"></i> Contradiction</span>' : ''}
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Display card view
+        function displayCardView(data) {
+            const resultsCards = document.getElementById('resultsCards');
+            resultsCards.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const similarityPercent = Math.round(item.similarity * 100);
+                const duration = (item.end - item.start).toFixed(1);
+
+                const card = document.createElement('div');
+                card.className = 'glass-card p-4 mb-3 result-card';
+
+                card.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-2 col-12 mb-3 mb-md-0">
+                            <div class="text-center">
+                                <div class="speaker-badge mb-2" style="background-color: ${speakerColors[item.speaker] || '#ccc'}; color: white; font-size: 1.1rem;">
+                                    ${item.speaker}
+                                </div>
+                                <div class="small text-muted">Original Speaker</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-12 mb-3 mb-md-0">
+                            <div class="text-center">
+                                <div class="speaker-badge mb-2" style="background-color: ${speakerColors[item.assignedSpeaker] || '#ccc'}; color: white; font-size: 1.1rem;">
+                                    ${item.assignedSpeaker}
+                                </div>
+                                <div class="small text-muted">Assigned Speaker</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-12 mb-3 mb-md-0">
+                            <div>
+                                <div class="fw-bold mb-1">Similarity: ${similarityPercent}%</div>
+                                <div class="similarity-indicator">
+                                    <div class="similarity-marker" style="left: ${similarityPercent}%"></div>
+                                </div>
+                                <div class="small text-muted mt-2">
+                                    <i class="fas fa-clock me-1"></i> ${formatTime(item.start)} - ${formatTime(item.end)} (${duration}s)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5 col-12">
+                            <div>
+                                <div class="fw-bold mb-2">Transcript:</div>
+                                <p class="mb-2">${item.text}</p>
+                                <div>
+                                    ${item.isReliable ?
+                                        '<span class="badge bg-success me-2"><i class="fas fa-check"></i> Reliable</span>' :
+                                        '<span class="badge bg-warning me-2"><i class="fas fa-exclamation-triangle"></i> Unreliable</span>'}
+                                    ${item.hasContradiction ?
+                                        '<span class="badge bg-danger"><i class="fas fa-times"></i> Contradiction</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                resultsCards.appendChild(card);
+            });
+        }
+
+        // Display raw JSON
+        function displayRawJson(data) {
+            const jsonOutput = document.getElementById('jsonOutput');
+            jsonOutput.textContent = JSON.stringify(data, null, 2);
+        }
+
+        // Toggle between table and card view
+        function toggleView() {
+            const tableView = document.getElementById('tableView');
+            const cardView = document.getElementById('cardView');
+
+            if (tableView.classList.contains('d-none')) {
+                tableView.classList.remove('d-none');
+                cardView.classList.add('d-none');
+            } else {
+                tableView.classList.add('d-none');
+                cardView.classList.remove('d-none');
+            }
+        }
+
+        // Download JSON
+        function downloadJson() {
+            if (!apiResponse) {
+                alert('No results to download.');
+                return;
+            }
+
+            const dataStr = JSON.stringify(apiResponse, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `speaker_diarization_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Copy JSON to clipboard
+        function copyJsonToClipboard() {
+            if (!apiResponse) {
+                alert('No results to copy.');
+                return;
+            }
+
+            const jsonStr = JSON.stringify(apiResponse, null, 2);
+            navigator.clipboard.writeText(jsonStr).then(() => {
+                // Show temporary success message
+                const button = document.querySelector('[onclick="copyJsonToClipboard()"]');
+                const originalHtml = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                button.classList.remove('btn-outline-secondary');
+                button.classList.add('btn-success');
+
+                setTimeout(() => {
+                    button.innerHTML = originalHtml;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-outline-secondary');
+                }, 2000);
+            });
+        }
+
+        // Format time (seconds to mm:ss)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDragAndDrop();
+            processBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
